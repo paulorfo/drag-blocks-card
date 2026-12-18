@@ -1,6 +1,6 @@
 {
-  "name": "Gapless Columns Card",
-  "filename": "gapless-columns-card.js",
+  "name": "Drag Blocks Card",
+  "filename": "drag-blocks-card.js",
   "render_readme": true,
   "homeassistant": "2024.8.0"
 }

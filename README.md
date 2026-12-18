@@ -1,9 +1,9 @@
-# Gapless Columns Card
+# Drag Blocks Card
 
 A Home Assistant Lovelace card that lays out **blocks of any cards in columns with no blank gaps**, and lets **each user drag the blocks into place**, Fluidd/Mainsail style: with the mouse on a computer, or by holding and dragging on a phone.
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
-![version](https://img.shields.io/github/v/release/paulorfo/gapless-columns-card)
+![version](https://img.shields.io/github/v/release/paulorfo/drag-blocks-card)
 
 ![Desktop, three columns](images/desktop.png)
 
@@ -13,7 +13,7 @@ A Home Assistant Lovelace card that lays out **blocks of any cards in columns wi
 
 ## Why another layout card?
 
-| | Gapless Columns Card | Sections view | layout-card (masonry / grid) | Drag & Drop Card |
+| | Drag Blocks Card | Sections view | layout-card (masonry / grid) | Drag & Drop Card |
 | --- | --- | --- | --- | --- |
 | Blank gaps between blocks | none: each block goes under the shortest column | rows line up, so short sections leave gaps | none (masonry) | free-form, you place each card |
 | Rearrange by dragging | yes, in normal view, by any user | only in dashboard edit mode, by admins | no, edit YAML | yes, in its own edit mode |
@@ -29,16 +29,16 @@ In short: you design the blocks in YAML once, and the people using the dashboard
 ### HACS (custom repository)
 
 1. Open **HACS**, then the three-dot menu, **Custom repositories**.
-2. Repository: `https://github.com/paulorfo/gapless-columns-card`, type **Dashboard**, then **Add**.
-3. Search for **Gapless Columns Card**, open it and **Download**.
+2. Repository: `https://github.com/paulorfo/drag-blocks-card`, type **Dashboard**, then **Add**.
+3. Search for **Drag Blocks Card**, open it and **Download**.
 4. Reload the browser (HACS adds the Lovelace resource for you).
 
 ### Manual
 
-1. Download `gapless-columns-card.js` from the [latest release](https://github.com/paulorfo/gapless-columns-card/releases/latest).
-2. Copy it to `/config/www/gapless-columns-card/gapless-columns-card.js`.
+1. Download `drag-blocks-card.js` from the [latest release](https://github.com/paulorfo/drag-blocks-card/releases/latest).
+2. Copy it to `/config/www/drag-blocks-card/drag-blocks-card.js`.
 3. **Settings → Dashboards → three-dot menu → Resources → Add resource**:
-   - URL: `/local/gapless-columns-card/gapless-columns-card.js?v=1.0.0`
+   - URL: `/local/drag-blocks-card/drag-blocks-card.js?v=1.0.0`
    - Type: **JavaScript module**
 4. Reload the browser. Change `?v=` whenever you update the file, so browsers fetch the new one.
 
@@ -47,7 +47,7 @@ In short: you design the blocks in YAML once, and the people using the dashboard
 Put the card in a **panel** view (one card, full width) or in a full-width section, and list your blocks:
 
 ```yaml
-type: custom:gapless-columns-card
+type: custom:drag-blocks-card
 layout_key: home          # turns on Edit layout
 blocks:
   - id: lights
@@ -83,7 +83,7 @@ A **block** is a small stack of cards that always stays together, like a section
 | `block_swipe` | boolean | `false` | Adds the `swiper` class, so [hass-swipe-navigation](https://github.com/zanna-37/hass-swipe-navigation) does not change views when you swipe or drag on this card. |
 | `edit_button_text` | string | `Edit layout` | Text of the edit button. `''` shows only the icon. |
 
-CSS variable: `--gc-card-gap` (default `8px`) sets the space between cards inside a block, for example with card-mod.
+CSS variable: `--db-card-gap` (default `8px`) sets the space between cards inside a block, for example with card-mod.
 
 ### Block options
 
@@ -109,7 +109,7 @@ Each card is rendered by Home Assistant's own card element, so it works as it do
 ### A block that goes full width on demand
 
 ```yaml
-type: custom:gapless-columns-card
+type: custom:drag-blocks-card
 layout_key: cameras
 blocks:
   - id: camera
@@ -129,7 +129,7 @@ blocks:
 ### A different order on the phone
 
 ```yaml
-type: custom:gapless-columns-card
+type: custom:drag-blocks-card
 blocks:
   - id: lights
     cards: [...]
@@ -151,10 +151,10 @@ Each card needs its own `layout_key`; otherwise both would share one saved arran
 ```yaml
 type: vertical-stack
 cards:
-  - type: custom:gapless-columns-card
+  - type: custom:drag-blocks-card
     layout_key: upstairs
     blocks: [...]
-  - type: custom:gapless-columns-card
+  - type: custom:drag-blocks-card
     layout_key: downstairs
     blocks: [...]
 ```
@@ -170,7 +170,7 @@ With `layout_key` set, an **Edit layout** button appears at the top right of the
 
 How it is saved:
 
-- Per Home Assistant **user**, in Home Assistant's frontend user data (`frontend/set_user_data`, key `gapless_columns_<layout_key>`), so it follows the user to every device. A copy in the browser's local storage avoids a jump while the page loads.
+- Per Home Assistant **user**, in Home Assistant's frontend user data (`frontend/set_user_data`, key `drag_blocks_<layout_key>`), so it follows the user to every device. A copy in the browser's local storage avoids a jump while the page loads.
 - One arrangement **per number of columns**: the phone (1 column), a tablet (2) and a computer (3) each keep their own.
 - Blocks added to the YAML later, or not in the saved arrangement, go under the shortest column. Blocks removed from the YAML are ignored.
 - A block whose cards are hidden right now still has a tile ("hidden now"), so you can place it.

@@ -1,6 +1,6 @@
 /*
- * Gapless Columns Card for Home Assistant
- * https://github.com/paulorfo/gapless-columns-card
+ * Drag Blocks Card for Home Assistant
+ * https://github.com/paulorfo/drag-blocks-card
  *
  * Lays out blocks of cards in columns with no blank gaps: each block goes under the column that
  * currently ends highest, so the first blocks stay at the top. With `layout_key` set, an
@@ -9,26 +9,26 @@
  *
  * MIT License. No build step: this one file is the whole card.
  */
-const GC_VERSION = '1.0.0';
-const GC_TAG = 'gapless-columns-card';
-const GC_STORE_PREFIX = 'gapless_columns_';
-const GC_HOLD_MS = 350; // touch: how long to hold a tile before it can be dragged
+const DB_VERSION = '1.0.0';
+const DB_TAG = 'drag-blocks-card';
+const DB_STORE_PREFIX = 'drag_blocks_';
+const DB_HOLD_MS = 350; // touch: how long to hold a tile before it can be dragged
 
-const gcStateOf = (hass, entity) => (hass && entity && hass.states[entity] ? hass.states[entity].state : undefined);
-const gcList = (v) => (v == null ? [] : [].concat(v));
+const dbStateOf = (hass, entity) => (hass && entity && hass.states[entity] ? hass.states[entity].state : undefined);
+const dbList = (v) => (v == null ? [] : [].concat(v));
 // a block's name: the first card with a heading, title or name (heading cards, titles, Bubble separators...)
-const gcFirstName = (cards) => {
+const dbFirstName = (cards) => {
   for (const q of cards || []) {
     const v = q && (q.heading || q.title || q.name);
     if (typeof v === 'string' && v.trim()) return v.trim();
   }
   return '';
 };
-const gcPretty = (id) => String(id).replace(/[_-]+/g, ' ').replace(/^\w/, (m) => m.toUpperCase());
+const dbPretty = (id) => String(id).replace(/[_-]+/g, ' ').replace(/^\w/, (m) => m.toUpperCase());
 
-class GaplessColumnsCard extends HTMLElement {
+class DragBlocksCard extends HTMLElement {
   /* ---------- Lovelace API ---------- */
-  static getConfigElement() { return document.createElement(GC_TAG + '-editor'); }
+  static getConfigElement() { return document.createElement(DB_TAG + '-editor'); }
 
   static getStubConfig(hass) {
     const pick = (domain, n) => Object.keys((hass && hass.states) || {}).filter((e) => e.startsWith(domain + '.')).slice(0, n);
@@ -62,7 +62,7 @@ class GaplessColumnsCard extends HTMLElement {
     this.loadLay();
     (this.cards || []).forEach((e) => { e.hass = h; });
     // re-place only when an entity the layout depends on changed
-    const sig = (this.blocks || []).map((b) => [b.wide, b.pw && b.pw.entity].map((e) => (typeof e === 'string' ? gcStateOf(h, e) : '')).join('/')).join();
+    const sig = (this.blocks || []).map((b) => [b.wide, b.pw && b.pw.entity].map((e) => (typeof e === 'string' ? dbStateOf(h, e) : '')).join('/')).join();
     if (sig !== this.sig) { this.sig = sig; this.soon(); }
   }
   get hass() { return this._h; }
@@ -86,7 +86,7 @@ class GaplessColumnsCard extends HTMLElement {
     this.made = true;
     this.attachShadow({ mode: 'open' }).innerHTML = `<style>
       :host{display:block;position:relative}
-      .b{position:absolute;top:0;left:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gc-card-gap,8px);align-content:start}
+      .b{position:absolute;top:0;left:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--db-card-gap,8px);align-content:start}
       #w.off{position:absolute;inset:0 0 auto 0;height:0;overflow:hidden;visibility:hidden}
       [hidden]{display:none!important}
       button{font:inherit;font-size:13px;color:var(--primary-text-color);background:var(--secondary-background-color);border:0;border-radius:10px;height:34px;padding:0 14px;cursor:pointer}
@@ -145,11 +145,11 @@ class GaplessColumnsCard extends HTMLElement {
         d.append(e); this.cards.push(e);
       }
       w.append(d); this.ro.observe(d);
-      const first = gcFirstName(b.cards);
+      const first = dbFirstName(b.cards);
       return {
         d,
         id: String(b.id || first || 'block' + k),
-        name: String(b.title || first || (b.id ? gcPretty(b.id) : 'Block ' + (k + 1))),
+        name: String(b.title || first || (b.id ? dbPretty(b.id) : 'Block ' + (k + 1))),
         wide: b.wide, wideState: b.wide_state, po: b.phone_order, pw: b.phone_order_when,
       };
     });
@@ -169,8 +169,8 @@ class GaplessColumnsCard extends HTMLElement {
     if (n < 2 || !b.wide) return false;
     if (b.wide === true) return true;
     if (typeof b.wide !== 'string') return false;
-    const want = b.wideState != null ? gcList(b.wideState).map(String) : ['on'];
-    return want.includes(gcStateOf(this._h, b.wide));
+    const want = b.wideState != null ? dbList(b.wideState).map(String) : ['on'];
+    return want.includes(dbStateOf(this._h, b.wide));
   }
 
   columnCount(W) {
@@ -204,7 +204,7 @@ class GaplessColumnsCard extends HTMLElement {
       if (at.size) base = [...at.keys(), ...this.blocks.filter((b) => !at.has(b))];
       else { const withPo = this.blocks.filter((b) => b.po != null).sort((p, q) => pos(p.po) - pos(q.po)); base = insert(this.blocks, withPo, (b) => b.po); }
       this.base1 = base;
-      const on = (b) => { const w = b.pw; return !!w && gcList(w.state).map(String).includes(gcStateOf(this._h, w.entity)); };
+      const on = (b) => { const w = b.pw; return !!w && dbList(w.state).map(String).includes(dbStateOf(this._h, w.entity)); };
       L = insert(base, base.filter(on).sort((p, q) => pos(p.pw.order) - pos(q.pw.order)), (b) => b.pw.order);
     }
     for (const b of L) {
@@ -222,7 +222,7 @@ class GaplessColumnsCard extends HTMLElement {
   }
 
   /* ---------- saved arrangement (per HA user, one per number of columns) ---------- */
-  get key() { return GC_STORE_PREFIX + this.cfg.layout_key; }
+  get key() { return DB_STORE_PREFIX + this.cfg.layout_key; }
 
   saved(n) {
     const v = this.cfg.layout_key && this.lay && this.lay[n];
@@ -294,7 +294,7 @@ class GaplessColumnsCard extends HTMLElement {
       if (e.pointerType === 'mouse') { e.preventDefault(); cols.setPointerCapture(e.pointerId); return begin(t, e.clientX, e.clientY, e.pointerId); }
       // touch and pen: hold first, so a quick swipe still scrolls the page
       t.classList.add('hold');
-      hold = { t, x: e.clientX, y: e.clientY, tm: setTimeout(() => { const h = hold; hold = null; h.t.classList.remove('hold'); if (navigator.vibrate) navigator.vibrate(15); begin(h.t, h.x, h.y, 'touch'); }, GC_HOLD_MS) };
+      hold = { t, x: e.clientX, y: e.clientY, tm: setTimeout(() => { const h = hold; hold = null; h.t.classList.remove('hold'); if (navigator.vibrate) navigator.vibrate(15); begin(h.t, h.x, h.y, 'touch'); }, DB_HOLD_MS) };
     });
     cols.addEventListener('pointermove', (e) => {
       if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) unhold(); else if (hold) { hold.x = e.clientX; hold.y = e.clientY; }
@@ -353,7 +353,7 @@ class GaplessColumnsCard extends HTMLElement {
 }
 
 /* ---------- visual editor: basic options as a form, blocks as YAML ---------- */
-const GC_SCHEMA = [
+const DB_SCHEMA = [
   { type: 'grid', name: '', schema: [
     { name: 'max_columns', selector: { number: { min: 1, max: 6, mode: 'box' } } },
     { name: 'min_width', selector: { number: { min: 150, max: 1200, step: 10, mode: 'box', unit_of_measurement: 'px' } } },
@@ -364,7 +364,7 @@ const GC_SCHEMA = [
   { name: 'block_swipe', selector: { boolean: {} } },
   { name: 'blocks', selector: { object: {} } },
 ];
-const GC_LABELS = {
+const DB_LABELS = {
   max_columns: 'Max columns',
   min_width: 'Min column width',
   column_gap: 'Column gap',
@@ -373,13 +373,13 @@ const GC_LABELS = {
   block_swipe: 'Block swipe navigation over this card',
   blocks: 'Blocks (YAML: a list of { id, title, cards: [...] })',
 };
-const GC_HELPERS = {
+const DB_HELPERS = {
   max_columns: 'Default 3', min_width: 'Default 320', column_gap: 'Default 32', row_gap: 'Default 8',
   layout_key: 'Letters, digits and _. Each user\'s arrangement is saved under this key. Leave it empty to turn dragging off.',
   blocks: 'Child cards are edited here as YAML; the visual editor cannot open cards inside this card.',
 };
 
-class GaplessColumnsCardEditor extends HTMLElement {
+class DragBlocksCardEditor extends HTMLElement {
   setConfig(config) { this._config = config; this.render(); }
   set hass(h) { this._hass = h; if (this.form) this.form.hass = h; }
   connectedCallback() { this.render(); }
@@ -387,8 +387,8 @@ class GaplessColumnsCardEditor extends HTMLElement {
     if (!this._config || !this.isConnected) return;
     if (!this.form) {
       this.form = document.createElement('ha-form');
-      this.form.computeLabel = (s) => GC_LABELS[s.name] || s.name;
-      this.form.computeHelper = (s) => GC_HELPERS[s.name];
+      this.form.computeLabel = (s) => DB_LABELS[s.name] || s.name;
+      this.form.computeHelper = (s) => DB_HELPERS[s.name];
       this.form.addEventListener('value-changed', (e) => {
         e.stopPropagation();
         const v = { ...e.detail.value };
@@ -400,20 +400,20 @@ class GaplessColumnsCardEditor extends HTMLElement {
       });
       this.append(this.form);
     }
-    this.form.hass = this._hass; this.form.schema = GC_SCHEMA; this.form.data = this._config;
+    this.form.hass = this._hass; this.form.schema = DB_SCHEMA; this.form.data = this._config;
   }
 }
 
-if (!customElements.get(GC_TAG)) customElements.define(GC_TAG, GaplessColumnsCard);
-if (!customElements.get(GC_TAG + '-editor')) customElements.define(GC_TAG + '-editor', GaplessColumnsCardEditor);
+if (!customElements.get(DB_TAG)) customElements.define(DB_TAG, DragBlocksCard);
+if (!customElements.get(DB_TAG + '-editor')) customElements.define(DB_TAG + '-editor', DragBlocksCardEditor);
 window.customCards = window.customCards || [];
-if (!window.customCards.some((c) => c.type === GC_TAG)) {
+if (!window.customCards.some((c) => c.type === DB_TAG)) {
   window.customCards.push({
-    type: GC_TAG,
-    name: 'Gapless Columns Card',
+    type: DB_TAG,
+    name: 'Drag Blocks Card',
     description: 'Blocks of any cards in columns with no gaps; each user can drag them into place.',
     preview: false,
-    documentationURL: 'https://github.com/paulorfo/gapless-columns-card',
+    documentationURL: 'https://github.com/paulorfo/drag-blocks-card',
   });
 }
-console.info(`%c GAPLESS-COLUMNS-CARD %c v${GC_VERSION} `, 'background:#3b82f6;color:#fff;border-radius:3px 0 0 3px', 'background:#e5e7eb;color:#111;border-radius:0 3px 3px 0');
+console.info(`%c DRAG-BLOCKS-CARD %c v${DB_VERSION} `, 'background:#3b82f6;color:#fff;border-radius:3px 0 0 3px', 'background:#e5e7eb;color:#111;border-radius:0 3px 3px 0');
